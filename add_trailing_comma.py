@@ -74,10 +74,8 @@ class FindNodes(ast.NodeVisitor):
         self._visit_literal(node, braces=('{', '}'))
 
     def visit_Dict(self, node):
-        # unpackings are represented as a `None` key
-        if None in node.keys:  # pragma: no cover (PY35+)
-            self.has_new_syntax = True
-        self._visit_literal(node, key='values', braces=('{', '}'))
+        """TODO: Implement this function"""
+        pass
 
     def visit_List(self, node):
         self._visit_literal(node, braces=('[', ']'))

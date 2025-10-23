@@ -141,18 +141,6 @@ def _fix_inner(brace_start, brace_end, first_paren, tokens):
     brace_stack = [first_paren]
     i += 1
 
-    for i in range(i, len(tokens)):
-        token = tokens[i]
-        if token.src == brace_start:
-            brace_stack.append(i)
-        elif token.src == brace_end:
-            brace_stack.pop()
-
-        if not brace_stack:
-            break
-    else:
-        raise AssertionError('Past end?')
-
     # This was not actually a multi-line call, despite the ast telling us that
     if tokens[first_paren].line == tokens[i].line:
         return

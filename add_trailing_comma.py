@@ -51,43 +51,6 @@ def _is_star_star_kwarg(node):
 
 
 class FindNodes(ast.NodeVisitor):
-    def __init__(self):
-        self.calls = {}
-        self.literals = {}
-        self.has_new_syntax = False
-
-    def _visit_literal(self, node, key='elts', is_multiline=False, **kwargs):
-        orig = node.lineno
-
-        for elt in getattr(node, key):
-            if elt.lineno > orig:
-                is_multiline = True
-            if _is_star_arg(elt):  # pragma: no cover (PY35+)
-                self.has_new_syntax = True
-
-        if is_multiline:
-            key = Offset(node.lineno, node.col_offset)
-            self.literals[key] = Literal(node, **kwargs)
-            self.generic_visit(node)
-
-    def visit_Set(self, node):
-        self._visit_literal(node, braces=('{', '}'))
-
-    def visit_Dict(self, node):
-        # unpackings are represented as a `None` key
-        if None in node.keys:  # pragma: no cover (PY35+)
-            self.has_new_syntax = True
-        self._visit_literal(node, key='values', braces=('{', '}'))
-
-    def visit_List(self, node):
-        self._visit_literal(node, braces=('[', ']'))
-
-    def visit_Tuple(self, node):
-        # tuples lie about things, so we pretend they are all multiline
-        # and tell the later machinery to backtrack
-        self._visit_literal(
-            node, is_multiline=True, braces=('(', ')'), backtrack=True,
-        )
 
     def visit_Call(self, node):
         orig = node.lineno
@@ -134,6 +97,43 @@ class FindNodes(ast.NodeVisitor):
             self.has_new_syntax = True
 
         self.generic_visit(node)
+
+    def visit_Set(self, node):
+        self._visit_literal(node, braces=('{', '}'))
+    def __init__(self):
+        self.calls = {}
+        self.literals = {}
+        self.has_new_syntax = False
+
+    def _visit_literal(self, node, key='elts', is_multiline=False, **kwargs):
+        orig = node.lineno
+
+        for elt in getattr(node, key):
+            if elt.lineno > orig:
+                is_multiline = True
+            if _is_star_arg(elt):  # pragma: no cover (PY35+)
+                self.has_new_syntax = True
+
+        if is_multiline:
+            key = Offset(node.lineno, node.col_offset)
+            self.literals[key] = Literal(node, **kwargs)
+            self.generic_visit(node)
+
+    def visit_List(self, node):
+        self._visit_literal(node, braces=('[', ']'))
+
+    def visit_Dict(self, node):
+        # unpackings are represented as a `None` key
+        if None in node.keys:  # pragma: no cover (PY35+)
+            self.has_new_syntax = True
+        self._visit_literal(node, key='values', braces=('{', '}'))
+
+    def visit_Tuple(self, node):
+        # tuples lie about things, so we pretend they are all multiline
+        # and tell the later machinery to backtrack
+        self._visit_literal(
+            node, is_multiline=True, braces=('(', ')'), backtrack=True,
+        )
 
 
 def _fix_inner(brace_start, brace_end, first_paren, tokens):

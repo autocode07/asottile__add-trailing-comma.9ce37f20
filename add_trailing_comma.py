@@ -80,7 +80,8 @@ class FindNodes(ast.NodeVisitor):
         self._visit_literal(node, key='values', braces=('{', '}'))
 
     def visit_List(self, node):
-        self._visit_literal(node, braces=('[', ']'))
+        """TODO: Implement this function"""
+        pass
 
     def visit_Tuple(self, node):
         # tuples lie about things, so we pretend they are all multiline

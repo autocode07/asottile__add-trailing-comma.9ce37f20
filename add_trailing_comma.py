@@ -240,24 +240,8 @@ def _fix_commas(contents_text, py35_plus):
 
 
 def fix_file(filename, args):
-    with open(filename, 'rb') as f:
-        contents_bytes = f.read()
-
-    try:
-        contents_text_orig = contents_text = contents_bytes.decode('UTF-8')
-    except UnicodeDecodeError:
-        print('{} is non-utf-8 (not supported)'.format(filename))
-        return 1
-
-    contents_text = _fix_commas(contents_text, args.py35_plus)
-
-    if contents_text != contents_text_orig:
-        print('Rewriting {}'.format(filename))
-        with io.open(filename, 'w', encoding='UTF-8') as f:
-            f.write(contents_text)
-        return 1
-
-    return 0
+    """TODO: Implement this function"""
+    pass
 
 
 def main(argv=None):

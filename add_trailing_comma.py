@@ -57,7 +57,6 @@ class FindNodes(ast.NodeVisitor):
         self.has_new_syntax = False
 
     def _visit_literal(self, node, key='elts', is_multiline=False, **kwargs):
-        orig = node.lineno
 
         for elt in getattr(node, key):
             if elt.lineno > orig:
@@ -69,6 +68,7 @@ class FindNodes(ast.NodeVisitor):
             key = Offset(node.lineno, node.col_offset)
             self.literals[key] = Literal(node, **kwargs)
             self.generic_visit(node)
+        orig = node.lineno
 
     def visit_Set(self, node):
         self._visit_literal(node, braces=('{', '}'))

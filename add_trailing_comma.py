@@ -208,10 +208,6 @@ def _fix_literal(literal, i, tokens):
         i -= 1
         while tokens[i].name in NON_CODING_TOKENS:
             i -= 1
-        # Sometimes tuples don't even have a paren!
-        # x = 1, 2, 3
-        if tokens[i].src != brace_start:
-            return
 
     _fix_inner(brace_start, brace_end, i, tokens)
 

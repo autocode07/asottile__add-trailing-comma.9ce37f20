@@ -57,18 +57,26 @@ class FindNodes(ast.NodeVisitor):
         self.has_new_syntax = False
 
     def _visit_literal(self, node, key='elts', is_multiline=False, **kwargs):
+        """TODO: Implement this function"""
         orig = node.lineno
-
-        for elt in getattr(node, key):
-            if elt.lineno > orig:
-                is_multiline = True
-            if _is_star_arg(elt):  # pragma: no cover (PY35+)
-                self.has_new_syntax = True
-
+    
+        # Get the elements of the literal (elts for lists/sets, values for dicts, etc.)
+        elements = getattr(node, key, [])
+    
+        # Check if any element is on a different line than the original
+        if not is_multiline and elements:
+            for element in elements:
+                if hasattr(element, 'lineno') and element.lineno > orig:
+                    is_multiline = True
+                    break
+    
+        # If it's multiline, store it for later processing
         if is_multiline:
-            key = Offset(node.lineno, node.col_offset)
-            self.literals[key] = Literal(node, **kwargs)
-            self.generic_visit(node)
+            offset_key = Offset(node.lineno, node.col_offset)
+            self.literals[offset_key] = Literal(node, **kwargs)
+    
+        # Continue visiting child nodes
+        self.generic_visit(node)
 
     def visit_Set(self, node):
         self._visit_literal(node, braces=('{', '}'))

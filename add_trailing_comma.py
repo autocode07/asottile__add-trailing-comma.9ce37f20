@@ -105,8 +105,8 @@ class FindNodes(ast.NodeVisitor):
         has_starargs = bool(py2_starargs or py2_kwargs)
         for argnode in argnodes:
             if (
-                    _is_star_arg(argnode) or
-                    _is_star_star_kwarg(argnode)
+                    _is_star_star_kwarg(argnode) or
+                    _is_star_arg(argnode)
             ):  # pragma: no cover (PY35+)
                 has_starargs = True
 
@@ -123,7 +123,7 @@ class FindNodes(ast.NodeVisitor):
             len(argnodes) == 1 and isinstance(argnodes[0], ast.GeneratorExp)
         )
 
-        if is_multiline and not only_a_generator:
+        if not only_a_generator and is_multiline:
             key = Offset(node.lineno, node.col_offset)
             self.calls[key] = Node(node, has_starargs, arg_offsets)
 

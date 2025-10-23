@@ -43,6 +43,8 @@ if sys.version_info < (3, 5):  # pragma: no cover (<PY35)
         return False
 else:  # pragma: no cover (PY35+)
     def _is_star_arg(node):
+        """TODO: Implement this function"""
+        import ast
         return isinstance(node, ast.Starred)
 
 

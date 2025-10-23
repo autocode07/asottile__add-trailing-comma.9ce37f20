@@ -89,52 +89,6 @@ class FindNodes(ast.NodeVisitor):
             node, is_multiline=True, braces=('(', ')'), backtrack=True,
         )
 
-    def visit_Call(self, node):
-        orig = node.lineno
-
-        argnodes = node.args + node.keywords
-        py2_starargs = getattr(node, 'starargs', None)
-        if py2_starargs:  # pragma: no cover (<PY35)
-            argnodes.append(py2_starargs)
-        py2_kwargs = getattr(node, 'kwargs', None)
-        if py2_kwargs:  # pragma: no cover (<PY35)
-            argnodes.append(py2_kwargs)
-
-        arg_offsets = set()
-        is_multiline = False
-        has_starargs = bool(py2_starargs or py2_kwargs)
-        for argnode in argnodes:
-            if (
-                    _is_star_arg(argnode) or
-                    _is_star_star_kwarg(argnode)
-            ):  # pragma: no cover (PY35+)
-                has_starargs = True
-
-            offset = _to_offset(argnode)
-            # multiline strings have invalid position, ignore them
-            if offset.utf8_byte_offset != -1:  # pragma: no branch (cpy bug)
-                if offset.line > orig:
-                    is_multiline = True
-                arg_offsets.add(offset)
-
-        # If the sole argument is a generator, don't add a trailing comma as
-        # this breaks lib2to3 based tools
-        only_a_generator = (
-            len(argnodes) == 1 and isinstance(argnodes[0], ast.GeneratorExp)
-        )
-
-        if is_multiline and not only_a_generator:
-            key = Offset(node.lineno, node.col_offset)
-            self.calls[key] = Node(node, has_starargs, arg_offsets)
-
-        if (
-                sum(_is_star_arg(n) for n in node.args) > 1 or
-                sum(_is_star_star_kwarg(n) for n in node.keywords) > 1
-        ):  # pragma: no cover (PY35+)
-            self.has_new_syntax = True
-
-        self.generic_visit(node)
-
 
 def _fix_inner(brace_start, brace_end, first_paren, tokens):
     i = first_paren

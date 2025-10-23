@@ -50,7 +50,7 @@ def _is_star_star_kwarg(node):
     return isinstance(node, ast.keyword) and node.arg is None
 
 
-class FindNodes(ast.NodeVisitor):
+class FindNodes():
     def __init__(self):
         self.calls = {}
         self.literals = {}

@@ -217,10 +217,6 @@ def _fix_literal(literal, i, tokens):
 
 
 def _fix_commas(contents_text, py35_plus):
-    try:
-        ast_obj = ast_parse(contents_text)
-    except SyntaxError:
-        return contents_text
 
     visitor = FindNodes()
     visitor.visit(ast_obj)

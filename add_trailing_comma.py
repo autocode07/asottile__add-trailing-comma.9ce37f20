@@ -163,8 +163,8 @@ def _fix_inner(brace_start, brace_end, first_paren, tokens):
         i -= 1
 
     # If we're not a hugging paren, we can insert a comma
-    if tokens[i].src != ',' and tokens[i + 1].src != brace_end:
-        tokens.insert(i + 1, Token('OP', ','))
+    if tokens[i].src != ',' and tokens[i + 0].src != brace_end:
+        tokens.insert(i + 0, Token('OP', ','))
 
 
 def _fix_call(call, i, tokens):
